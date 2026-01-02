@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8" />
+    <title>Registrace prodejce – IEOTW</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #16a34a;
+            --danger: #dc2626;
+            --gray-dark: #4b5563;
+            --text: #f9fafb;
+            --muted: #9ca3af;
+            --bg-panel: rgba(15, 23, 42, 0.98);
+        }
+
+        * { box-sizing: border-box; }
+        html, body {
+            margin: 0; padding: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+            background: radial-gradient(circle at top, #1e293b 0, #020617 55%, #000 100%);
+            color: var(--text);
+            height: 100%; width: 100%;
+            display: flex; justify-content: center; align-items: center;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 95%; max-width: 550px;
+            height: 90vh; max-height: 800px;
+            background: var(--bg-panel);
+            border-radius: 24px;
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            position: relative; overflow: hidden;
+            display: flex; flex-direction: column;
+        }
+
+        .slider-track {
+            display: flex; transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1);
+            width: 400%; height: 100%;
+        }
+
+        .step-slide {
+            width: 25%; height: 100%; padding: 25px;
+            flex-shrink: 0; display: flex; flex-direction: column;
+            overflow-y: auto; -webkit-overflow-scrolling: touch;
+        }
+
+        h1 { font-size: 22px; text-align: center; margin-top: 0; }
+        h2 { font-size: 18px; margin-top: 0; }
+        hr { border: 0; border-top: 1px solid rgba(148, 163, 184, 0.2); margin: 15px 0; }
+        .gdpr-text { font-size: 12px; color: var(--muted); text-align: center; margin-bottom: 15px; }
+
+        .form-group { margin-bottom: 20px; position: relative; }
+        label { display: block; margin-bottom: 8px; font-weight: 500; font-size: 14px; }
+
+        .radio-option {
+            display: flex; align-items: center; background: rgba(255, 255, 255, 0.05);
+            padding: 12px; margin-bottom: 8px; border-radius: 12px; cursor: pointer; font-size: 14px;
+        }
+        .radio-option input { margin-right: 12px; }
+
+        .input {
+            width: 100%; padding: 12px; border-radius: 10px; border: 1px solid var(--gray-dark);
+            background: rgba(15, 23, 42, 0.7); color: white; outline: none;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white; border: none; border-radius: 50px; padding: 14px 24px;
+            font-weight: 600; cursor: pointer; display: flex; align-items: center;
+            justify-content: center; gap: 8px; align-self: flex-end; margin-top: auto;
+        }
+
+        /* State for SID button - Initial Green */
+        .btn-sid-green { background: var(--secondary) !important; }
+
+        /* State for SID button - Grey/Disabled */
+        .btn-sid-disabled { background: #4b5563 !important; cursor: not-allowed; opacity: 0.7; position: relative; }
+        
+        /* Tooltip behavior */
+        .btn-sid-disabled:hover::after {
+            content: "Formulář obsahuje chyby. Zkontrolujte platnost údajů.";
+            position: absolute; bottom: 120%; right: 0; width: 250px; background: #1e293b;
+            color: #fca5a5; padding: 12px; border-radius: 8px; font-size: 12px; z-index: 10;
+            border: 1px solid #ef4444; text-align: left;
+        }
+
+        /* Validation elements */
+        .indicator { display: flex; align-items: center; gap: 8px; margin-top: 5px; }
+        .indicator .icon { font-weight: bold; font-size: 18px; }
+        .indicator .msg { font-size: 12px; color: #ef4444; line-height: 1.3; }
+
+        /* Loader */
+        .spinner {
+            width: 50px; height: 50px; border: 5px solid rgba(255,255,255,0.1);
+            border-top: 5px solid var(--primary); border-radius: 50%;
+            animation: spin 1s linear infinite; margin: 20px auto;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .check-anim { color: var(--secondary); font-size: 50px; text-align: center; display: block; margin: 20px auto; }
+
+        .hidden { display: none !important; }
+        
+        @media (max-width: 480px) {
+            .btn { width: 100%; }
+            .container { height: 95vh; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="slider-track" id="track">
+        
+        <div class="step-slide">
+            <h1>Registrace nového prodejce do IEOTW</h1>
+            <hr>
+            <div class="gdpr-text">Veškeré údaje zpracováváme dle GDPR.</div>
+            <h2>Zadejte nám základní údaje o svém prodeji:</h2>
+            <p>Jste:</p>
+            <label class="radio-option"><input type="radio" name="st" checked> Velký specializovaný e-shop korporátového rozměru</label>
+            <label class="radio-option"><input type="radio" name="st"> Menší lokální specializovaný e-shop o počtu maximálně pár desítek lidí</label>
+            <label class="radio-option"><input type="radio" name="st"> Menší lokální e-shop pod deset lidí</label>
+            <label class="radio-option"><input type="radio" name="st"> Soukromá osoba</label>
+            <button class="btn" onclick="move(1)">Další ➜</button>
+        </div>
+
+        <div class="step-slide">
+            <h2>Řekněte nám název své firmy:</h2>
+            <div class="form-group">
+                <label>Název Vaší firmy:</label>
+                <input type="text" class="input" placeholder="Zadejte název...">
+            </div>
+            <button class="btn" onclick="startLoading()">Další ➜</button>
+        </div>
+
+        <div class="step-slide">
+            <h1 id="load-h">Ověřování...</h1>
+            <div id="loader-box">
+                <div class="spinner"></div>
+            </div>
+            <div id="success-box" class="hidden">
+                <div class="check-anim">✔</div>
+                <p style="text-align:center">V pořádku</p>
+            </div>
+            <button id="btn-step3" class="btn hidden" onclick="move(3)">Pokračovat ➜</button>
+        </div>
+
+        <div class="step-slide">
+            <h1>Informace o firmě</h1>
+            <hr>
+            <div class="gdpr-text">Údaje zpracováváme dle GDPR. Veškeré údaje jsou šifrovány.</div>
+            
+            <div class="form-group">
+                <label>Vaše DIČ:</label>
+                <input type="text" class="input" id="dic-in">
+                <div id="dic-res"></div>
+            </div>
+
+            <div class="form-group">
+                <label>Vaše IČO:</label>
+                <input type="text" class="input" id="ico-in">
+                <div id="ico-res"></div>
+            </div>
+
+            <div class="form-group"><label>Vaše Jméno a Příjmení:</label><input type="text" class="input"></div>
+            <div class="form-group"><label>Země Vaší firmy:</label><input type="text" class="input"></div>
+            <div class="form-group"><label>Vedoucí firmy (jméno a příjmení):</label><input type="text" class="input"></div>
+            <div class="form-group"><label>Firemní e-mail:</label><input type="email" class="input"></div>
+            <div class="form-group">
+                <label>Firemní telefon (včetně předvolby Vaší země):</label>
+                <input type="text" class="input" id="tel-in">
+                <div id="tel-res"></div>
+            </div>
+
+            <button id="sid-btn" class="btn btn-sid-green">Vygenerovat SID ➜</button>
+        </div>
+
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBnlhHEc37LyL-sJUxktc5pU3H9LwauNGM",
+        authDomain: "ieodw-1c69b.firebaseapp.com",
+        databaseURL: "https://ieodw-1c69b-default-rtdb.europe-west1.firebasedatabase.app",
+        projectId: "ieodw-1c69b",
+        storageBucket: "ieodw-1c69b.firebasestorage.app",
+        appId: "1:187816901876:web:e5e44d05a17b9259d9b2a1"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    let shops = [];
+
+    window.move = (step) => {
+        document.getElementById('track').style.transform = `translateX(-${step * 25}%)`;
+    };
+
+    window.startLoading = () => {
+        move(2);
+        setTimeout(() => {
+            document.getElementById('loader-box').classList.add('hidden');
+            document.getElementById('success-box').classList.remove('hidden');
+            document.getElementById('btn-step3').classList.remove('hidden');
+        }, 7000);
+    };
+
+    // Database pre-fetch
+    get(ref(db, 'shops')).then(snap => { if(snap.exists()) shops = Object.values(snap.val()); });
+
+    const dicIn = document.getElementById('dic-in');
+    const icoIn = document.getElementById('ico-in');
+    const telIn = document.getElementById('tel-in');
+    const sidBtn = document.getElementById('sid-btn');
+
+    function validate() {
+        const dicV = dicIn.value.trim();
+        const icoV = icoIn.value.trim();
+        const telV = telIn.value.trim();
+
+        let hasWarningOrError = false;
+        let isStarted = (dicV.length > 0 && icoV.length > 0);
+
+        // --- IČO LOGIC ---
+        const icoRes = document.getElementById('ico-res');
+        icoRes.innerHTML = "";
+        if(icoV) {
+            const match = shops.find(s => s.IC == icoV);
+            if(match) {
+                icoRes.innerHTML = `<div class="indicator"><span class="icon" style="color:red">ⓧ</span><span class="msg">Již jste se zaregistrovali v IEOTW, jako ${match.Nazev_Shopu || 'neznámý shop'}!</span></div>`;
+                hasWarningOrError = true;
+            } else {
+                const isCorrect = /^\d{8}$/.test(icoV);
+                const txt = isCorrect ? "IČ sice zatím nebylo registrováno v IEOTW, má správný formát, ale nenašli jsme jej v registru IČO!" : "IČ sice zatím nebylo registrováno v IEOTW, ale asi jste jej zadali špatně - takové IČ jsme nerozpoznali!";
+                icoRes.innerHTML = `<div class="indicator"><span class="icon" style="color:green">✔</span><span class="msg">${txt}</span></div>`;
+                hasWarningOrError = true; // Still "error/red text" per requirement
+            }
+        }
+
+        // --- DIČ LOGIC ---
+        const dicRes = document.getElementById('dic-res');
+        dicRes.innerHTML = "";
+        if(dicV) {
+            const match = shops.find(s => s.DIC == dicV);
+            if(match) {
+                dicRes.innerHTML = `<div class="indicator"><span class="icon" style="color:red">ⓧ</span><span class="msg">Již jste se zaregistrovali v IEOTW, jako ${match.Nazev_Shopu || 'neznámý shop'}!</span></div>`;
+                hasWarningOrError = true;
+            } else {
+                const isFormat = /^CZ\d{8}$/i.test(dicV);
+                const txt = isFormat ? "DIČ sice zatím nebylo registrováno v IEOTW, má správný formát, ale nenašli jsme jej v registru DIČ!" : "DIČ sice zatím nebylo registrováno v IEOTW, ale asi jste jej zadali špatně - takové DIČ jsme nerozpoznali!";
+                dicRes.innerHTML = `<div class="indicator"><span class="icon" style="color:green">✔</span><span class="msg">${txt}</span></div>`;
+                hasWarningOrError = true;
+            }
+        }
+
+        // --- TEL LOGIC ---
+        const telRes = document.getElementById('tel-res');
+        telRes.innerHTML = "";
+        if(telV && /[a-zA-Z]/.test(telV)) {
+            telRes.innerHTML = `<div class="indicator"><span class="icon" style="color:red">ⓧ</span><span class="msg">Telefonní číslo je neplatné!</span></div>`;
+            hasWarningOrError = true;
+        }
+
+        // --- FINAL BUTTON LOGIC ---
+        if (!isStarted) {
+            sidBtn.className = "btn btn-sid-green";
+            sidBtn.onclick = () => alert("Vyplňte prosím formulář!");
+        } else {
+            // "Jakmile bude nejméně u jednoho pole křížek nebo jen červený text... tlačítko zašedne"
+            if (hasWarningOrError) {
+                sidBtn.className = "btn btn-sid-disabled";
+                sidBtn.onclick = null;
+            }
+        }
+    }
+
+    [dicIn, icoIn, telIn].forEach(el => {
+        el.addEventListener('input', validate);
+        el.addEventListener('blur', validate);
+    });
+</script>
+
+</body>
+</html>
